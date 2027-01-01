@@ -74,6 +74,10 @@ const AuthForm = ({ type }: { type: string }) => {
 
           const newUser = await signUp(userData);
 
+          if ((newUser as any)?.error) {
+            throw new Error((newUser as any).error);
+          }
+
           if (!newUser) {
             throw new Error('Unable to create your account. Please check the server logs and try again.');
           }
@@ -86,6 +90,10 @@ const AuthForm = ({ type }: { type: string }) => {
             email: data.email,
             password: data.password,
           })
+
+          if ((response as any)?.error) {
+            throw new Error((response as any).error);
+          }
 
           if (!response) {
             throw new Error('Sign-in failed. Check your email and password, or verify that Appwrite is active.');

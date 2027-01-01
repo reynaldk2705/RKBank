@@ -66,9 +66,19 @@ export const signIn = async ({ email, password }: signInProps) => {
     const user = await getUserInfo({ userId: response.userId });
 
     return parseStringify(user);
-  } catch (error) {
+  } catch (error: any) {
     console.error('Error signing in:', error);
-    throw error instanceof Error ? error : new Error('Unable to sign in');
+
+    const message = error?.message?.toLowerCase() || '';
+    if (message.includes('missing appwrite environment variables')) {
+      return { error: "Missing Appwrite configuration. Add the endpoint, project ID, and API key in Vercel." };
+    }
+
+    if (message.includes('invalid_credentials') || message.includes('user_invalid_credentials')) {
+      return { error: "The email or password is incorrect." };
+    }
+
+    return { error: error instanceof Error ? error.message : 'Unable to sign in' };
   }
 };
 
@@ -143,14 +153,14 @@ export const signUp = async ({ password, ...userData }: SignUpParams) => {
       type.includes('document_already_exists') ||
       message.includes('same id, email')
     ) {
-      throw new Error('An account with this email already exists. Please sign in instead.');
+      return { error: 'An account with this email already exists. Please sign in instead.' };
     }
 
     if (message.includes('dwolla') || message.includes('creating dwolla customer')) {
-      throw new Error('Your account could not be created because Dwolla customer setup failed. Please verify the Dwolla configuration.');
+      return { error: 'Your account could not be created because Dwolla customer setup failed. Please verify the Dwolla configuration.' };
     }
 
-    throw new Error(error instanceof Error ? error.message : 'Unable to sign up');
+    return { error: error instanceof Error ? error.message : 'Unable to sign up' };
   }
 };
 
